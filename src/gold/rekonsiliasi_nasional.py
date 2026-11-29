@@ -8,6 +8,7 @@ import pandas as pd
 
 DIR_GOLD = Path("data/gold")
 FILE_OUTPUT = DIR_GOLD / "tabel_nasional_gold.csv"
+FILE_OUTPUT_WIDE = DIR_GOLD / "tabel_nasional_gold_berdampingan.csv"
 
 SERI_NASIONAL = [
     "var1360",
@@ -94,17 +95,57 @@ def buat_tabel_nasional_gold(gold_nasional):
 
     DIR_GOLD.mkdir(parents=True, exist_ok=True)
 
+    # Menyimpan tabel detail untuk keterlacakan setiap observasi.
     tabel.to_csv(
         FILE_OUTPUT,
         index=False,
         lineterminator="\n"
     )
 
+    # Membentuk tabel berdampingan: satu baris untuk setiap periode.
+    kolom_lineage = [
+        "nilai",
+        "sumber",
+        "asal_nasional",
+        "_berkas_raw",
+        "_sha256_raw",
+    ]
+
+    tabel_wide = tabel.pivot(
+        index="periode",
+        columns="seri_kode",
+        values=kolom_lineage,
+    )
+
+    urutan_kolom = [
+        (kolom, seri)
+        for seri in SERI_NASIONAL
+        for kolom in kolom_lineage
+    ]
+
+    tabel_wide = tabel_wide.reindex(columns=urutan_kolom)
+
+    tabel_wide.columns = [
+        f"{seri}_{kolom}"
+        for kolom, seri in tabel_wide.columns
+    ]
+
+    tabel_wide = (
+        tabel_wide.reset_index()
+        .sort_values("periode")
+    )
+
+    tabel_wide.to_csv(
+        FILE_OUTPUT_WIDE,
+        index=False,
+        lineterminator="\n"
+    )
+
     print("\nTabel nasional Gold berhasil dibuat.")
-    print(f"Jumlah baris       : {len(tabel)}")
-    print(f"Jumlah seri        : {tabel['seri_kode'].nunique()}")
-    print(f"Jumlah periode     : {tabel['periode'].nunique()}")
-    print(f"Kolom asal         : asal_nasional")
-    print(f"Lokasi output      : {FILE_OUTPUT}")
+    print(f"Jumlah baris        : {len(tabel)}")
+    print(f"Jumlah seri         : {tabel['seri_kode'].nunique()}")
+    print(f"Jumlah periode      : {tabel['periode'].nunique()}")
+    print(f"Lokasi tabel detail : {FILE_OUTPUT}")
+    print(f"Lokasi tabel sejajar: {FILE_OUTPUT_WIDE}")
 
     return tabel
