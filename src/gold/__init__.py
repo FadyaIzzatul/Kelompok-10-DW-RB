@@ -7,6 +7,7 @@ import pandas as pd
 
 from src.gold.seleksi_gold import pilih_satu_nilai_gold
 from src.gold.rekonsiliasi_nasional import buat_tabel_nasional_gold
+from src.gold.rekonsiliasi import NAMA_REKONSILIASI, rekonsiliasi_gold
 
 
 DIR_GOLD = Path("data/gold")
@@ -30,6 +31,8 @@ def jalankan(silver):
 
     # 2. Membuat direktori Gold
     DIR_GOLD.mkdir(parents=True, exist_ok=True)
+    rekonsiliasi = rekonsiliasi_gold(gold_nasional)
+    rekonsiliasi.to_csv(DIR_GOLD / NAMA_REKONSILIASI, index=False, lineterminator="\n")
 
     # 3. Menyimpan hasil panel ke Parquet
     kandidat.to_parquet(
@@ -72,5 +75,6 @@ def jalankan(silver):
         "kandidat_gold": kandidat,
         "gold_provinsi": gold_provinsi,
         "gold_nasional": gold_nasional,
+        "rekonsiliasi_berpasangan": rekonsiliasi,
         "ringkasan_aturan": ringkasan_aturan,
     }
