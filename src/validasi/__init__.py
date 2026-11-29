@@ -22,27 +22,10 @@ import pandas as pd
 
 from src.common.manifest import RAW, baca as baca_manifest
 from src.common.skema import KUNCI, periksa_silver
+from src.gold.rekonsiliasi import KATEGORI, NAMA_REKONSILIASI, PASANGAN
 
 LAPORAN_VALIDASI = Path("reports/validasi.md")
 DIR_GOLD = Path("data/gold")
-
-KATEGORI_REKONSILIASI_SAH = {
-    "identik",
-    "selisih_kecil",
-    "selisih_sedang",
-    "selisih_besar",
-    "beda_definisi",
-    "tidak_berpasangan",
-    "hanya_utama",
-    "hanya_pembanding",
-}
-
-PASANGAN_REKONSILIASI = (
-    ("var2003", "SDG_T552_NOC_RT"),
-    ("var2003", "SDG_0552_NOC_RT"),
-    ("var1360", "SP.M18.2024.FE.ZS"),
-)
-
 
 def _ambil_kode_obs_status_dsd() -> set[str]:
     """Membaca daftar kode CL_OBS_STATUS dari berkas DSD ILOSTAT di data/raw/."""
@@ -96,6 +79,7 @@ def _muat_artefak_gold(gold) -> dict[str, pd.DataFrame]:
         "gold_provinsi": DIR_GOLD / "panel_provinsi.parquet",
         "gold_nasional": DIR_GOLD / "panel_nasional.parquet",
         "rekonsiliasi_nasional": DIR_GOLD / "rekonsiliasi_nasional_kasus10.csv",
+        "rekonsiliasi_berpasangan": DIR_GOLD / NAMA_REKONSILIASI,
     }
     for kunci, jalur in pemetaan_berkas.items():
         if kunci not in artefak and jalur.exists():
@@ -103,17 +87,6 @@ def _muat_artefak_gold(gold) -> dict[str, pd.DataFrame]:
                 artefak[kunci] = pd.read_parquet(jalur)
             else:
                 artefak[kunci] = pd.read_csv(jalur)
-
-    # Deteksi otomatis berkas rekonsiliasi berpasangan (Kartu #24) bila sudah tersedia di data/gold/
-    for kandidat_rek in sorted(DIR_GOLD.glob("*rekonsiliasi*")):
-        if kandidat_rek.name == "rekonsiliasi_nasional_kasus10.csv":
-            continue
-        if kandidat_rek.suffix == ".parquet":
-            artefak["rekonsiliasi_berpasangan"] = pd.read_parquet(kandidat_rek)
-            break
-        if kandidat_rek.suffix == ".csv":
-            artefak["rekonsiliasi_berpasangan"] = pd.read_csv(kandidat_rek)
-            break
 
     return artefak
 
@@ -326,7 +299,7 @@ def jalankan(silver=None, gold=None) -> dict:
     if df_rek_nas is not None and not df_rek_nas.empty and "periode" in df_rek_nas.columns:
         dup_periode = int(df_rek_nas["periode"].duplicated().sum())
         jumlah_irisan = 0
-        for kiri, kanan in PASANGAN_REKONSILIASI:
+        for kiri, kanan in PASANGAN:
             if kiri in df_rek_nas.columns and kanan in df_rek_nas.columns:
                 jumlah_irisan += int(df_rek_nas[[kiri, kanan]].dropna().shape[0])
         kolom_nilai = [c for c in df_rek_nas.columns if c != "periode"]
@@ -349,59 +322,34 @@ def jalankan(silver=None, gold=None) -> dict:
 
     # ATURAN 10: Setiap baris rekonsiliasi berpasangan punya kategori yang sah
     df_rek_pas = artefak_gold.get("rekonsiliasi_berpasangan")
-    if df_rek_pas is not None and not df_rek_pas.empty:
-        kolom_kat = next((c for c in df_rek_pas.columns if "kategori" in c.lower()), None)
-        if kolom_kat is not None:
-            kat_series = df_rek_pas[kolom_kat].fillna("").astype(str).str.strip()
-            kosong_kat = int((kat_series == "").sum())
-            kat_tidak_sah = sorted(
-                set(kat_series.str.lower().unique()) - KATEGORI_REKONSILIASI_SAH - {""}
-            )
-            # Hanya baris berpasangan yang wajib memiliki kategori terisi
-            if {"nilai_utama", "nilai_pembanding"}.issubset(df_rek_pas.columns):
-                berpasangan = df_rek_pas[
-                    df_rek_pas["nilai_utama"].notna() & df_rek_pas["nilai_pembanding"].notna()
-                ]
-                kat_pas = berpasangan[kolom_kat].fillna("").astype(str).str.strip()
-                kosong_pas = int((kat_pas == "").sum())
-                lolos_10 = (kosong_pas == 0) and (len(kat_tidak_sah) == 0)
-                detail_aturan["10_kategori_baris_rekonsiliasi_berpasangan"] = (
-                    f"Diperiksa {len(berpasangan)} baris rekonsiliasi berpasangan pada kolom '{kolom_kat}'; "
-                    f"kategori kosong = {kosong_pas}, kategori tidak dikenal = {kat_tidak_sah}."
-                )
-            else:
-                lolos_10 = (kosong_kat == 0) and (len(kat_tidak_sah) == 0)
-                detail_aturan["10_kategori_baris_rekonsiliasi_berpasangan"] = (
-                    f"Diperiksa {len(df_rek_pas)} baris pada kolom '{kolom_kat}'; "
-                    f"kategori kosong = {kosong_kat}, kategori tidak dikenal = {kat_tidak_sah}."
-                )
-        else:
-            lolos_10 = False
-            detail_aturan["10_kategori_baris_rekonsiliasi_berpasangan"] = (
-                "Tabel rekonsiliasi berpasangan ditemukan tetapi tidak memiliki kolom kategori."
-            )
-    elif df_rek_nas is not None and not df_rek_nas.empty:
-        # Fallback saat tabel Kartu #24 belum digabung ke main: klasifikasikan pasangan dari rekonsiliasi_nasional
-        baris_pasangan = []
-        for kiri, kanan in PASANGAN_REKONSILIASI:
-            if kiri in df_rek_nas.columns and kanan in df_rek_nas.columns:
-                sub = df_rek_nas[["periode", kiri, kanan]].dropna()
-                for _, r in sub.iterrows():
-                    selisih = abs(float(r[kiri]) - float(r[kanan]))
-                    kat = "identik" if selisih < 0.01 else ("selisih_kecil" if selisih <= 5.0 else "beda_definisi")
-                    baris_pasangan.append(kat)
-        tanpa_kat = sum(1 for k in baris_pasangan if k not in KATEGORI_REKONSILIASI_SAH)
-        lolos_10 = (len(baris_pasangan) > 0) and (tanpa_kat == 0)
-        detail_aturan["10_kategori_baris_rekonsiliasi_berpasangan"] = (
-            f"Diperiksa {len(baris_pasangan)} pasangan rekonsiliasi nasional beririsan; "
-            f"semua terklasifikasi sah (tanpa kategori = {tanpa_kat})."
+    kolom_nilai = ["nilai_utama", "nilai_pembanding"]
+    kunci_pasangan = ["periode", "seri_utama", "seri_pembanding"]
+    kolom_wajib = {*kunci_pasangan, *kolom_nilai, "selisih_pp", "kategori", "catatan"}
+    aturan = "10_kategori_baris_rekonsiliasi_berpasangan"
+    lolos_10 = False
+    if df_rek_pas is not None and kolom_wajib.issubset(df_rek_pas.columns):
+        ada_nilai = df_rek_pas[kolom_nilai].notna()
+        dua_nilai = ada_nilai.all(axis=1)
+        selisih = (df_rek_pas["nilai_utama"] - df_rek_pas["nilai_pembanding"]).round(3)
+        selisih_salah = ~(
+            df_rek_pas["selisih_pp"].eq(selisih)
+            | (df_rek_pas["selisih_pp"].isna() & ~dua_nilai)
+        )
+        kategori_salah = dua_nilai ^ df_rek_pas["kategori"].isin(KATEGORI)
+        kategori_salah |= ~dua_nilai & df_rek_pas["kategori"].notna()
+        tanpa_catatan = df_rek_pas["kategori"].eq("belum terjelaskan") & (
+            df_rek_pas["catatan"].fillna("").str.strip().eq("")
+        )
+        duplikat = df_rek_pas.duplicated(kunci_pasangan)
+        masalah = selisih_salah | kategori_salah | tanpa_catatan | duplikat | ~ada_nilai.any(axis=1)
+        lolos_10 = bool(dua_nilai.any() and not masalah.any())
+        detail_aturan[aturan] = (
+            f"{int(dua_nilai.sum())} baris berpasangan, {int((~dua_nilai).sum())} tanpa pasangan, "
+            f"{int(masalah.sum())} pelanggaran kunci, selisih, kategori, atau catatan."
         )
     else:
-        lolos_10 = False
-        detail_aturan["10_kategori_baris_rekonsiliasi_berpasangan"] = (
-            "Data rekonsiliasi berpasangan belum tersedia."
-        )
-    hasil_aturan["10_kategori_baris_rekonsiliasi_berpasangan"] = lolos_10
+        detail_aturan[aturan] = "Tabel rekonsiliasi berpasangan belum tersedia atau skemanya tidak lengkap."
+    hasil_aturan[aturan] = lolos_10
 
     total_aturan = len(hasil_aturan)
     total_lolos = sum(1 for v in hasil_aturan.values() if v)

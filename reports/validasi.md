@@ -16,4 +16,4 @@
 | 7 | Gold / Rekonsiliasi | `7_konsistensi_satuan_per_indikator_gold` | **LOLOS** | Diperiksa 6 indikator Gold; satuan ganda = [], kosong = 0. |
 | 8 | Gold / Rekonsiliasi | `8_kecocokan_sel_gold_di_silver` | **LOLOS** | Diperiksa 840 sel Gold terhadap Silver; tanpa pasangan = 0, nilai tidak cocok = 0. |
 | 9 | Gold / Rekonsiliasi | `9_integritas_pasangan_rekonsiliasi_nasional` | **LOLOS** | Tabel rekonsiliasi nasional (31 periode): duplikat periode = 0, total titik beririsan = 10, nilai di luar [0,100] = 0. |
-| 10 | Gold / Rekonsiliasi | `10_kategori_baris_rekonsiliasi_berpasangan` | **LOLOS** | Diperiksa 10 pasangan rekonsiliasi nasional beririsan; semua terklasifikasi sah (tanpa kategori = 0). |
+| 10 | Gold / Rekonsiliasi | `10_kategori_baris_rekonsiliasi_berpasangan` | **LOLOS** | 10 baris berpasangan, 41 tanpa pasangan, 0 pelanggaran kunci, selisih, kategori, atau catatan. |

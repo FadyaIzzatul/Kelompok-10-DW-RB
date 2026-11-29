@@ -10,6 +10,8 @@ Selisih dihitung menggunakan rumus:
 
 Seluruh nilai dinyatakan dalam persen (%), sedangkan selisih dinyatakan dalam poin persentase (pp).
 
+`python pipeline.py` membentuk [CSV rekonsiliasi](../data/gold/rekonsiliasi_berpasangan.csv) langsung dari tabel nasional Gold. Untuk tiap pasangan, CSV mencakup gabungan tahun observasi kedua seri. Dari 51 baris, 10 memiliki dua nilai dan 41 hanya memiliki satu nilai. Pada 41 baris itu, selisih dan kategori kosong. SQLite memuat 10 baris yang memiliki dua nilai, sesuai skema penyimpanan Tahap 5.
+
 ## 2. Hasil Perbandingan Data
 
 | No. | Pasangan Seri | Periode | Nilai BPS (%) | Nilai Pembanding (%) | Selisih (pp) | Kategori |
@@ -19,7 +21,7 @@ Seluruh nilai dinyatakan dalam persen (%), sedangkan selisih dinyatakan dalam po
 | 3 | `var2003` – `SDG_T552_NOC_RT` | 2017 | 26,560 | 27,459 | -0,899 | Definisi |
 | 4 | `var2003` – `SDG_T552_NOC_RT` | 2019 | 30,370 | 29,567 | +0,803 | Definisi |
 | 5 | `var2003` – `SDG_T552_NOC_RT` | 2020 | 33,080 | 32,614 | +0,466 | Definisi |
-| 6 | `var2003` – `SDG_T552_NOC_RT` | 2021 | 32,500 | 32,438 | +0,062 | Definisi |
+| 6 | `var2003` – `SDG_T552_NOC_RT` | 2021 | 32,500 | 32,438 | +0,062 | Metode |
 | 7 | `var2003` – `SDG_T552_NOC_RT` | 2022 | 32,260 | 31,665 | +0,595 | Definisi |
 | 8 | `var2003` – `SDG_T552_NOC_RT` | 2023 | 35,020 | 33,133 | +1,887 | Definisi |
 | 9 | `var2003` – `SDG_0552_NOC_RT` | 2023 | 35,020 | 24,895 | +10,125 | Cakupan |
@@ -37,11 +39,17 @@ Perbandingan `var2003` dengan `SDG_0552_NOC_RT` memiliki perbedaan cakupan. Seri
 
 **Metode**
 
-Perbandingan `var1360` dengan `SP.M18.2024.FE.ZS` pada 2017 menunjukkan selisih 4,760 poin persentase. Keduanya berasal dari sumber yang berbeda, sehingga proses pengumpulan dan pengukuran data perlu diperhatikan ketika menafsirkan perbedaannya.
+Perbandingan `var1360` dengan `SP.M18.2024.FE.ZS` pada 2017 menunjukkan selisih −4,760 poin persentase. Catatan JSON BPS menyatakan bahwa Susenas mengukur perempuan umur 20–24 tahun yang pertama kali menikah atau hidup bersama sebelum usia 18. Metadata WDI mengonfirmasi populasi dan ambang sebelum ulang tahun ke-18 yang sama, termasuk hidup bersama. Perbedaan metode survei dan kompilasi estimasi perlu diperhatikan saat membaca selisih. Untuk ILO pada 2021, `OBS_STATUS=B` dan `NOTE_INDICATOR` menandai revisi metodologi. [Metadata WDI](https://databank.worldbank.org/metadataglossary/health-nutrition-and-population-statistics/series/SP.M18.2024.FE.ZS)
 
 **Tidak terjelaskan**
 
-Selisih terbesar pada perbandingan `var2003` dan `SDG_T552_NOC_RT` terjadi pada 2016, yaitu -21,180 poin persentase. Berdasarkan informasi yang tersedia, penyebab khusus perbedaan tersebut belum dapat dipastikan. Oleh karena itu, selisih ini dicatat sebagai tidak terjelaskan dan tidak dilakukan penyesuaian nilai secara manual.
+Selisih terbesar pada perbandingan `var2003` dan `SDG_T552_NOC_RT` terjadi pada 2016, yaitu −21,180 poin persentase. Penelusuran CSV mentah menemukan 23,60 di BPS dan 44,780 di ILO. CSV ILO menyebut pengolahan mikrodata LFS pada `NOTE_SOURCE`, dengan `OBS_STATUS` dan `NOTE_INDICATOR` kosong untuk 2016. Seri ILO mencatat 22,379 pada 2015 dan 27,459 pada 2017. DSD dan catatan BPS tidak merinci gelombang survei, pemetaan jabatan, atau bobot mikrodata pada observasi 2016. Ketiganya merupakan dugaan yang belum terkonfirmasi. Nilai sumber dipertahankan.
+
+### Pembanding ILO yang paling sebanding
+
+DSD `SDG_T552_NOC_RT` mencakup seluruh manajemen (golongan utama 1 ISCO-08 atau ISCO-88). DSD `SDG_0552_NOC_RT` hanya mencakup manajemen senior dan menengah dengan mengecualikan kelompok 14 ISCO-08 atau kelompok 13 ISCO-88. Metadata `var2003` menyebut posisi manajerial Sakernas lintas lapangan usaha KBLI 2015 tanpa membatasi tingkat jabatan. Karena itu, `SDG_T552_NOC_RT` paling sebanding secara cakupan. Padanan kode jabatan dan metode pengolahannya masih perlu dibuktikan bila hendak mengatribusikan selisih secara pasti. [Metadata ILO/UN SDG 5.5.2](https://unstats.un.org/sdgs/metadata/files/Metadata-05-05-02.pdf)
+
+`SG.GEN.PARL.ZS` memberi konteks keterwakilan perempuan di parlemen nasional dan tetap tersedia di tabel nasional Gold. Tidak ada bukti revisi lintas rilis yang cukup untuk memberi kategori *vintage berbeda* pada snapshot ini.
 
 ## 4. Sumber dan Asal Setiap Angka
 
@@ -76,6 +84,12 @@ Keputusan tersebut dapat diperiksa langsung pada `log-keputusan.csv`.
 ## 6. Kesimpulan
 
 Hasil rekonsiliasi menghasilkan 10 perbandingan dari tiga pasangan seri pada delapan periode unik. Selisih yang ditemukan menunjukkan bahwa angka antar-sumber tidak selalu sama, baik karena perbedaan definisi, cakupan, maupun metode pengukuran. Terdapat pula satu selisih yang penyebab khususnya belum dapat dipastikan, yaitu perbandingan pada 2016.
+
+Median selisih bertanda (BPS dikurangi pembanding) dari 10 baris berpasangan adalah **+0,264 pp**. Metrik Sprint 1 `periode_beririsan` dipertahankan saat menulis ulang berkas hasil:
+
+```sh
+python -m src.common.hasil 124450082 pasangan_rekonsiliasi=3 periode_beririsan=8 selisih_median=0.264
+```
 
 Seluruh nilai tetap dipertahankan sesuai sumber aslinya tanpa melakukan penyesuaian manual. Pemisahan seri dan pencatatan asal data dilakukan agar setiap angka dapat ditelusuri kembali ke tabel Gold dan keputusan pengolahan yang mendasarinya.
 

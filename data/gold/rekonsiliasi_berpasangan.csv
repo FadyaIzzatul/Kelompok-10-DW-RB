@@ -1,0 +1,52 @@
+periode,seri_utama,seri_pembanding,nilai_utama,nilai_pembanding,selisih_pp,kategori,catatan
+2007,var2003,SDG_T552_NOC_RT,,19.71,,,
+2008,var2003,SDG_T552_NOC_RT,,21.343,,,
+2009,var2003,SDG_T552_NOC_RT,,19.204,,,
+2010,var2003,SDG_T552_NOC_RT,,20.875,,,
+2012,var2003,SDG_T552_NOC_RT,,19.287,,,
+2013,var2003,SDG_T552_NOC_RT,,21.604,,,
+2014,var2003,SDG_T552_NOC_RT,,23.476,,,
+2015,var2003,SDG_T552_NOC_RT,22.32,22.379,-0.059,definisi berbeda,DSD ILO memakai golongan utama 1 ISCO. Metadata BPS menyebut posisi manajerial Sakernas lintas lapangan usaha KBLI 2015 dan tidak merinci padanan kode jabatan.
+2016,var2003,SDG_T552_NOC_RT,23.6,44.78,-21.18,belum terjelaskan,"Dugaan: gelombang Sakernas, pengodean jabatan, atau bobot mikrodata berbeda. CSV BPS mencatat 23,60 dan CSV ILO 44,780 dengan NOTE_SOURCE pengolahan mikrodata LFS, tanpa OBS_STATUS atau NOTE_INDICATOR pada 2016. DSD tidak merinci gelombang atau bobot tahun itu. ILO 2015 dan 2017 masing-masing 22,379 dan 27,459."
+2017,var2003,SDG_T552_NOC_RT,26.56,27.459,-0.899,definisi berbeda,DSD ILO memakai golongan utama 1 ISCO. Metadata BPS menyebut posisi manajerial Sakernas lintas lapangan usaha KBLI 2015 dan tidak merinci padanan kode jabatan.
+2018,var2003,SDG_T552_NOC_RT,28.75,,,,
+2019,var2003,SDG_T552_NOC_RT,30.37,29.567,0.803,definisi berbeda,DSD ILO memakai golongan utama 1 ISCO. Metadata BPS menyebut posisi manajerial Sakernas lintas lapangan usaha KBLI 2015 dan tidak merinci padanan kode jabatan.
+2020,var2003,SDG_T552_NOC_RT,33.08,32.614,0.466,definisi berbeda,DSD ILO memakai golongan utama 1 ISCO. Metadata BPS menyebut posisi manajerial Sakernas lintas lapangan usaha KBLI 2015 dan tidak merinci padanan kode jabatan.
+2021,var2003,SDG_T552_NOC_RT,32.5,32.438,0.062,metode berbeda,OBS_STATUS=B dan NOTE_INDICATOR ILO menandai revisi metodologi pada 2021.
+2022,var2003,SDG_T552_NOC_RT,32.26,31.665,0.595,definisi berbeda,DSD ILO memakai golongan utama 1 ISCO. Metadata BPS menyebut posisi manajerial Sakernas lintas lapangan usaha KBLI 2015 dan tidak merinci padanan kode jabatan.
+2023,var2003,SDG_T552_NOC_RT,35.02,33.133,1.887,definisi berbeda,DSD ILO memakai golongan utama 1 ISCO. Metadata BPS menyebut posisi manajerial Sakernas lintas lapangan usaha KBLI 2015 dan tidak merinci padanan kode jabatan.
+2024,var2003,SDG_T552_NOC_RT,35.49,,,,
+2025,var2003,SDG_T552_NOC_RT,36.68,,,,
+2007,var2003,SDG_0552_NOC_RT,,15.815,,,
+2008,var2003,SDG_0552_NOC_RT,,16.442,,,
+2009,var2003,SDG_0552_NOC_RT,,18.063,,,
+2010,var2003,SDG_0552_NOC_RT,,19.429,,,
+2015,var2003,SDG_0552_NOC_RT,22.32,,,,
+2016,var2003,SDG_0552_NOC_RT,23.6,,,,
+2017,var2003,SDG_0552_NOC_RT,26.56,,,,
+2018,var2003,SDG_0552_NOC_RT,28.75,,,,
+2019,var2003,SDG_0552_NOC_RT,30.37,,,,
+2020,var2003,SDG_0552_NOC_RT,33.08,,,,
+2021,var2003,SDG_0552_NOC_RT,32.5,,,,
+2022,var2003,SDG_0552_NOC_RT,32.26,,,,
+2023,var2003,SDG_0552_NOC_RT,35.02,24.895,10.125,cakupan berbeda,DSD ILO hanya mencakup manajer senior dan menengah (tanpa ISCO-08 14 atau ISCO-88 13).
+2024,var2003,SDG_0552_NOC_RT,35.49,,,,
+2025,var2003,SDG_0552_NOC_RT,36.68,,,,
+1987,var1360,SP.M18.2024.FE.ZS,,35.1,,,
+1991,var1360,SP.M18.2024.FE.ZS,,34.1,,,
+1994,var1360,SP.M18.2024.FE.ZS,,30.8,,,
+1997,var1360,SP.M18.2024.FE.ZS,,29.6,,,
+2003,var1360,SP.M18.2024.FE.ZS,,24.2,,,
+2007,var1360,SP.M18.2024.FE.ZS,,22.0,,,
+2012,var1360,SP.M18.2024.FE.ZS,,17.0,,,
+2015,var1360,SP.M18.2024.FE.ZS,12.14,,,,
+2016,var1360,SP.M18.2024.FE.ZS,11.11,,,,
+2017,var1360,SP.M18.2024.FE.ZS,11.54,16.3,-4.76,metode berbeda,Susenas dan kompilasi UNICEF/DHS memakai ambang sebelum ulang tahun ke-18. Kerangka survei dan pengolahan estimasi dapat berbeda.
+2018,var1360,SP.M18.2024.FE.ZS,11.21,,,,
+2019,var1360,SP.M18.2024.FE.ZS,10.82,,,,
+2020,var1360,SP.M18.2024.FE.ZS,10.35,,,,
+2021,var1360,SP.M18.2024.FE.ZS,9.23,,,,
+2022,var1360,SP.M18.2024.FE.ZS,8.06,,,,
+2023,var1360,SP.M18.2024.FE.ZS,6.92,,,,
+2024,var1360,SP.M18.2024.FE.ZS,5.9,,,,
+2025,var1360,SP.M18.2024.FE.ZS,4.56,,,,

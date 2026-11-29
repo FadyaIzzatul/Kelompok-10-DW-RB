@@ -8,7 +8,6 @@ from pyarrow.parquet import read_metadata
 
 from src.common.skema import KOLOM
 from src.gold import DIR_GOLD
-from src.gold.rekonsiliasi import PASANGAN
 from src.silver import OUTPUT_SILVER
 from src.silver.muat_sqlite import ganti_silver, ganti_tabel
 
@@ -35,17 +34,15 @@ def jalankan(silver, gold, basis_data=BASIS_DATA):
         ganti_silver(koneksi, silver)
         ganti_tabel(koneksi, "panel_gold", panel, KOLOM_PANEL)
         ganti_tabel(koneksi, "tabel_nasional", nasional, (*KOLOM_PANEL, "asal_nasional"))
+        pasangan = gold["rekonsiliasi_berpasangan"].dropna(subset=["selisih_pp"])
+        kolom_pasangan = ["periode", "seri_utama", "seri_pembanding", "nilai_utama", "nilai_pembanding"]
         koneksi.executemany(
             """
             INSERT INTO rekonsiliasi
                 (periode, seri_bps, seri_pembanding, nilai_bps, nilai_pembanding)
-            SELECT bps.periode, bps.seri_kode, pembanding.seri_kode,
-                   bps.nilai, pembanding.nilai
-            FROM tabel_nasional AS bps
-            JOIN tabel_nasional AS pembanding ON pembanding.periode = bps.periode
-            WHERE bps.seri_kode = ? AND pembanding.seri_kode = ?
+            VALUES (?, ?, ?, ?, ?)
             """,
-            PASANGAN,
+            pasangan[kolom_pasangan].itertuples(index=False, name=None),
         )
 
         jumlah = {}
