@@ -17,24 +17,32 @@ KOLOM_SQL = (*KOLOM, "obs_status", "definisi_indikator")
 def muat_silver(parquet, basis_data):
     """Ganti isi tabel secara atomik dan kembalikan jumlah observasi."""
     silver = pd.read_parquet(parquet)
+    with closing(sqlite3.connect(basis_data)) as koneksi, koneksi:
+        koneksi.execute("BEGIN IMMEDIATE")
+        return ganti_silver(koneksi, silver)
+
+
+def ganti_silver(koneksi, silver):
+    """Ganti isi Silver dalam transaksi yang dikelola pemanggil."""
     salah = periksa_silver(silver)
     if salah:
         raise ValueError("Silver tidak valid\n" + "\n".join(salah))
 
-    baris = silver.reindex(columns=KOLOM_SQL).astype(object)
-    baris = baris.where(baris.notna(), None)
-    kolom = ", ".join(KOLOM_SQL)
-    parameter = ", ".join("?" for _ in KOLOM_SQL)
-    ddl = DDL.read_text(encoding="utf-8")
+    koneksi.execute(DDL.read_text(encoding="utf-8"))
+    return ganti_tabel(koneksi, "silver", silver, KOLOM_SQL)
 
-    with closing(sqlite3.connect(basis_data)) as koneksi, koneksi:
-        koneksi.execute("BEGIN IMMEDIATE")
-        koneksi.execute(ddl)
-        koneksi.execute("DELETE FROM silver")
-        koneksi.executemany(
-            f"INSERT INTO silver ({kolom}) VALUES ({parameter})",
-            baris.itertuples(index=False, name=None),
-        )
+
+def ganti_tabel(koneksi, tabel, data, daftar_kolom):
+    """Muat DataFrame ke tabel dan kolom yang ditetapkan oleh kode."""
+    baris = data.reindex(columns=daftar_kolom).astype(object)
+    baris = baris.where(baris.notna(), None)
+    kolom = ", ".join(daftar_kolom)
+    parameter = ", ".join("?" for _ in daftar_kolom)
+    koneksi.execute(f"DELETE FROM {tabel}")
+    koneksi.executemany(
+        f"INSERT INTO {tabel} ({kolom}) VALUES ({parameter})",
+        baris.itertuples(index=False, name=None),
+    )
     return len(baris)
 
 
