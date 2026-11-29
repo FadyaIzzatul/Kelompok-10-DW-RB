@@ -26,6 +26,22 @@ Hasil penggabungan ekstraksi dari ketiga sumber menghasilkan **1.799 baris denga
 
 Snapshot data mentah yang digunakan bertanggal 20 Oktober 2026. Setiap perubahan hasil tarik ulang API perlu dibandingkan dengan snapshot tersebut berdasarkan isi data dan hash berkas, bukan hanya berdasarkan waktu pengunduhan.
 
+### Penyimpanan Bronze, Silver, dan Gold
+
+Respons JSON mentah disimpan sebagai dokumen di Bronze untuk mempertahankan struktur bersarang, metadata, dan bentuk respons sumber. Keutuhan setiap berkas diperiksa terhadap `MANIFEST.csv`, sehingga snapshot bisa dipakai untuk audit dan ekstraksi ulang. Silver dan Gold memakai SQLite `STRICT` (versi 3.37 atau lebih baru) karena observasinya sudah berbentuk baris dengan tipe dan kunci yang konsisten. SQLite menyediakan satu berkas lokal tanpa server, transaksi untuk mengganti satu snapshot, serta kueri SQL untuk agregasi, pemeriksaan duplikat, dan penggabungan seri. Kolom `_berkas_raw` dan `_sha256_raw` menghubungkan observasi SQL dengan berkas Bronze.
+
+`python pipeline.py` membentuk `data/capstone.sqlite3` dari keluaran Silver dan Gold yang sama dengan Parquet. Berkas SQLite dibuat ulang secara lokal dan dikecualikan dari Git. DDL ada di [skema Silver](../src/silver/silver.sql) dan [skema Gold](../src/gold/gold.sql).
+
+| Tabel atau view SQLite | Butir identifikasi baris | Hasil SQLite | Pembanding |
+| --- | --- | ---: | --- |
+| `silver` | Sumber, seri, wilayah, periode, rincian, dan berkas asal | 840 | `silver.parquet` (840) |
+| `panel_gold` | Wilayah, periode, dan seri | 840 | `panel_gold.parquet` (840) |
+| `panel_provinsi` | Wilayah, periode, dan seri dari panel Gold | 762 | `panel_provinsi.parquet` (762) |
+| `tabel_nasional` | Periode dan seri | 78 | `panel_nasional.parquet` (78) |
+| `rekonsiliasi` | Periode, seri BPS, dan seri pembanding | 10 | Tiga pasangan seri pada delapan tahun unik yang beririsan |
+
+Rekonsiliasi dibentuk dengan menggabungkan dua observasi dari tabel nasional hanya jika keduanya tersedia pada periode yang sama. Kunci asing memberi akses ke lineage kedua nilai. Selisih disimpan sebagai nilai BPS dikurangi nilai pembanding dalam poin persentase, dibulatkan ke tiga desimal. Seri parlemen tetap tersedia sebagai konteks di tabel nasional.
+
 ## Masalah data dan penanganannya
 
 Pemeriksaan kualitas data dilakukan melalui profiling seri utama dan pembanding, pemeriksaan anomali, serta pencatatan keputusan pembersihan. Beberapa aspek yang diperhatikan meliputi:

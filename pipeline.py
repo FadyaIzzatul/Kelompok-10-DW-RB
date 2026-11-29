@@ -1,4 +1,4 @@
-"""Satu perintah reproduksi tim: data mentah -> Silver -> Gold -> validasi.
+"""Satu perintah reproduksi tim: data mentah -> Silver -> Gold -> validasi -> SQLite.
 
     python unduh_data.py --kasus <N>     # sekali, isi data/raw/
     python pipeline.py
@@ -11,6 +11,7 @@ import time
 
 from src import ekstraksi, gold, silver, validasi
 from src.common.manifest import periksa
+from src.gold import muat_sqlite
 
 
 def main():
@@ -21,7 +22,8 @@ def main():
     for nama, langkah in [("ekstraksi", lambda h: ekstraksi.jalankan()),
                           ("silver", lambda h: silver.jalankan(h["ekstraksi"])),
                           ("gold", lambda h: gold.jalankan(h["silver"])),
-                          ("validasi", lambda h: validasi.jalankan(h["silver"], h["gold"]))]:
+                          ("validasi", lambda h: validasi.jalankan(h["silver"], h["gold"])),
+                          ("sqlite", lambda h: muat_sqlite.jalankan(h["silver"], h["gold"]))]:
         mulai = time.time()
         hasil[nama] = langkah(hasil)
         print(f"{nama:<10} selesai dalam {time.time() - mulai:.1f} s")
