@@ -2,10 +2,18 @@
 data/raw/
 data/KASUS.md
 data/LISENSI.md
+
 # Silver dan Gold boleh di-commit bila < 20 MB (dinilai dan dicocokkan); basis data besar tidak
 *.duckdb
-/data/silver/silver.sqlite3
-/data/capstone.sqlite3
+*.sqlite
+*.sqlite3
+*.db
+
+# Berkas sementara & lingkungan virtual
 __pycache__/
+*.py[cod]
 .ipynb_checkpoints/
 .venv/
+venv/
+.DS_Store
+Thumbs.db
