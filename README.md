@@ -13,8 +13,8 @@ Repositori proyek akhir mata kuliah **Data Wrangling** (Program Studi Sains Data
 | `124450051` | Najla Nursyifa | Validasi Otomatis (Silver, Gold, Rekonsiliasi), Kamus Data, & Portofolio |
 | `124450062` | Fadya Izzatul 'Aini | Pembersihan Data, Penanganan Anomali/Duplikat, & Pembentukan Panel Gold |
 | `124450070` | Fitra Pratama Mega | Ekstraksi Multi-Sumber, Lineage SHA-256, Tabel Nasional Gold, & Dokumentasi |
-| `124450082` | Sekar Dini Widya Putri | Profil Seri Utama & Pembanding, Integrasi, & Rekonsiliasi Nasional |
-| `124450130` | Ahmad Zidane Rabbaanee | Normalisasi Skema Silver, Penyimpanan Basis Data SQLite, & Integrasi Pipeline |
+| `124450082` | Sekar Dini Widya Putri | Koordinasi, penyimpanan SQLite, dan rekonsiliasi nasional |
+| `124450130` | Ahmad Zidane Rabbaanee | Normalisasi skema Silver serta transformasi dan panel |
 
 ---
 
@@ -30,24 +30,24 @@ Repositori proyek akhir mata kuliah **Data Wrangling** (Program Studi Sains Data
 
 Seluruh data mentah (lapis **Bronze**) merupakan *snapshot* resmi per 17–20 Oktober 2026 (`15` berkas mentah, `14` tabel sumber, `1.799` baris mentah) yang diverifikasi menggunakan hash SHA-256 pada `data/raw/MANIFEST.csv`:
 
-1. **Badan Pusat Statistik (BPS):** Indikator SDG 5 tingkat provinsi dan nasional (38 provinsi + Indonesia `9999`), mencakup antara lain proporsi perempuan di kursi parlemen (`var1360`), proporsi perempuan di posisi manajerial (`var2003`), serta indikator terkait lainnya.
+1. **Badan Pusat Statistik (BPS):** Indikator tingkat provinsi dan nasional (38 provinsi + Indonesia `9999`). Seri `var1360` mengukur perkawinan anak perempuan (SDG 5.3.1) dan `var2003` mengukur proporsi perempuan di posisi manajerial (SDG 5.5.2).
 2. **ILOSTAT (International Labour Organization):** Seri pembanding internasional ketenagakerjaan dan posisi manajerial perempuan (`SDG_0552_NOC_RT` dan `SDG_T552_NOC_RT`) lengkap dengan kamus struktur data (*DSD*) untuk validasi `OBS_STATUS`.
 3. **World Bank — World Development Indicators (WDI):** Seri pembanding indikator pembangunan dan gender tingkat nasional (`SP.M18.2024.FE.ZS` dan seri terkait).
 
 ---
 
-## Alur Pipeline: Bronze → Silver → Gold → SQL → Rekonsiliasi
+## Alur Pipeline
 
 Seluruh alur dijalankan secara otomatis dalam satu perintah melalui `pipeline.py`:
 
-1. **Bronze (Ekstraksi & Lineage — `src/ekstraksi/`):** Membaca 15 berkas mentah dari `data/raw/` (CSV, JSON, XLSX, SDMX), mencatat asal berkas (`_berkas_raw`) dan sidik jari integritas (`_sha256_raw`) melalui `src.common.manifest`, serta menggabungkan 1.799 baris mentah.
+1. **Bronze (Ekstraksi & Lineage — `src/ekstraksi/`):** Memverifikasi 15 berkas di `data/raw/` dan membaca 14 tabel sumber (CSV, JSON, dan data SDMX dalam CSV beserta metadata JSON). Ekstraksi menggabungkan 1.799 baris dan menyimpan jalur serta SHA-256 sumber.
 2. **Silver (Pembersihan & Penyeragaman — `src/silver/`):** Melakukan penyeragaman kode wilayah (38 provinsi + `9999` nasional), standardisasi periode tahunan, pemisahan definisi seri ILOSTAT (`SDG_0552_NOC_RT` vs `SDG_T552_NOC_RT`) tanpa penggabungan paksa, penanganan *missing* dan duplikat, sehingga menghasilkan **`data/silver/silver.parquet`** (`840` baris unik, `11` kolom, `6` seri dari `3` sumber).
 3. **Gold (Panel Siap Analisis — `src/gold/`):** Membentuk panel terstruktur tingkat provinsi dan nasional:
    - `data/gold/panel_gold.parquet` (`840` baris)
    - `data/gold/panel_provinsi.parquet` (`762` baris)
    - `data/gold/panel_nasional.parquet` (`78` baris) & `data/gold/tabel_nasional_gold.csv`
 4. **Penyimpanan SQL (SQLite — `src/silver/` & `src/gold/`):** Memuat tabel Silver dan Gold ke basis data relasional SQLite dengan DDL berkunci primer (`PRIMARY KEY`) untuk kebutuhan kueri analitik terstruktur.
-5. **Integrasi & Rekonsiliasi Nasional (`src/gold/rekonsiliasi.py`):** Membandingkan seri utama BPS dengan seri pembanding nasional (ILOSTAT & WDI) pada `31` periode nasional (`3` pasangan indikator, `10` titik tahun beririsan) dan mengklasifikasikan kategori selisih ke `data/gold/rekonsiliasi_nasional_kasus10.csv`.
+5. **Integrasi & Rekonsiliasi Nasional (`src/gold/rekonsiliasi.py`):** Membandingkan tiga pasangan indikator pada 8 tahun irisan unik. `data/gold/rekonsiliasi_berpasangan.csv` memuat 10 baris berpasangan dengan kategori selisih dan 41 baris dengan satu nilai.
 6. **Validasi Otomatis (`src/validasi/`):** Menjalankan **10 aturan validasi** (5 aturan lapisan Silver + 5 aturan lapisan Gold & rekonsiliasi) yang seluruhnya berstatus **LOLOS (`10/10`)** dan dicatat ke `reports/validasi.md`.
 
 ---
@@ -60,13 +60,26 @@ Seluruh alur dijalankan secara otomatis dalam satu perintah melalui `pipeline.py
 
 ---
 
+## Reproduksi
+
+Gunakan Python dengan SQLite 3.37 atau lebih baru. Di PowerShell, buat lingkungan dengan `python -m venv .venv`, lalu aktifkan dengan `.\.venv\Scripts\Activate.ps1`.
+
+```bash
+git clone https://github.com/FadyaIzzatul/Kelompok-10-DW-RB.git && cd Kelompok-10-DW-RB
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python unduh_data.py --kasus 10
+python pipeline.py
+python -m src.common.skema data/silver/silver.parquet
+```
+
 ## Struktur Folder
 
 ```text
 Kelompok-10-DW-RB/
 ├── unduh_data.py                  # Skrip pengunduh data mentah Kasus 10 & verifikasi SHA-256
-├── pipeline.py                    # Skrip orkestrasi utama (ekstraksi -> silver -> gold -> SQL -> validasi)
-├── requirements.txt               # Daftar dependensi Python yang dipatok
+├── pipeline.py                    # Ekstraksi, Silver, Gold, validasi, dan SQLite
+├── requirements.txt               # Daftar versi minimum dependensi Python
 ├── log-keputusan.csv              # Log seluruh keputusan data wrangling dan dampak baris
 ├── AI_LOG.md                      # Catatan penggunaan AI seluruh anggota kelompok
 ├── README.md                      # Dokumentasi utama proyek & panduan reproduksi

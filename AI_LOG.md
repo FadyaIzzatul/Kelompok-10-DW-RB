@@ -1,4 +1,4 @@
-# AI_LOG — <Nama tim>
+# AI_LOG — Kelompok 10 RB
 
 Satu baris per pemakaian AI yang bermakna (ChatGPT, Claude, Copilot, Bravais, dan sejenisnya).
 Ringkas dan jujur; transkrip penuh tidak diminta. Yang dinilai bukan "pakai AI atau tidak",
@@ -16,3 +16,11 @@ melainkan "mengerti atau tidak" — isi kolom terakhir dengan apa yang Anda ubah
 | 2026-11-29 | 124450070 | ChatGPT | Task #28: dokumentasi integrasi dan rekonsiliasi data | Merapikan hasil perbandingan, penjelasan kategori selisih, serta penelusuran sumber data dan keputusan pengolahan |
 | 2026-11-20 | 124450130 | ChatGPT | Sprint 1 - Task #10: Membantu memahami dan mengimplementasikan proses Data Wrangling tahap Silver | Menghasilkan file silver.parquet berisi 840 baris dan 11 kolom, mencakup 6 seri data, serta file metrics.json yang berisi ringkasan metrik hasil pengerjaan. |
 | 2026-11-29 | 124450130 | ChatGPT | Task #21: Membantu debugging pipeline | Menghasilkan dataset Silver sebanyak 840 baris dan 11 kolom dari 3 sumber data (BPS, ILOSTAT, dan WDI), dataset Gold sebanyak 840 baris yang terdiri dari 762 baris panel provinsi dan 78 baris panel nasional, serta file metrics.json yang mencatat hasil pengolahan data. Dataset juga telah melalui pemeriksaan duplikasi, konsistensi satuan, dan kelengkapan lineage. |
+| 2026-11-21 | 124450082 | OpenAI Codex | Sprint 1, persiapan tahap 5 dan 6 | Menggunakan SQLite STRICT dengan kunci Silver tim, menguji pemuatan 840 baris, dan menyusun tiga pasangan nasional berdasarkan metadata BPS, DSD ILO, serta WDI. |
+| 2026-11-22 | 124450082 | OpenAI Codex | Koordinasi dan demo Sprint 1 | Menyesuaikan impor jalur Silver dan input ekstraksi setelah perubahan pipeline tim. Video menggunakan keluaran perintah yang berhasil dijalankan. |
+| 2026-11-29 | 124450082 | OpenAI Codex | T-23, simpan Silver dan Gold ke SQLite | Menyesuaikan DDL dengan kunci aktual Parquet dan menambahkan pemeriksaan jumlah baris serta pengujian rollback. |
+| 2026-11-29 | 124450082 | OpenAI Codex | T-24, rekonsiliasi nasional | Mempertahankan 41 periode dengan satu nilai dan hasil selisih asli; menandai kasus 2016 belum terjelaskan setelah memeriksa CSV mentah dan metadata. |
+| 2026-11-29 | 124450082 | OpenAI Codex | Perbaikan bukti dan Log Sprint T-23 | Melengkapi tiga kolom log dan mengganti ringkasan umum dengan hasil kueri SQLite dan jumlah baris Parquet yang diperiksa. |
+| 2026-11-30 | 124450082 | OpenAI Codex | Verifikasi ulang T-24 dan Log Sprint | Menambahkan tautan langsung CSV, catatan keterbandingan, validasi, dan metrics.json setelah menjalankan ulang pipeline. |
+| 2026-11-30 | 124450082 | OpenAI Codex | Draf koordinasi Sprint 2 dan isian Papan Tim | Menyesuaikan isian dengan bukti T-23 dan T-24; status unggahan demo dan isian anggota tidak diklaim selesai tanpa verifikasi. |
+| 2026-12-05 | 124450082 | OpenAI Codex | Menyusun laporan akhir tim dan draf individu koordinator | Mencocokkan angka dengan Parquet, CSV, dan log keputusan, mengukur pipeline pada klon uji, serta memisahkan keterbatasan dari hasil yang sudah diverifikasi. |
